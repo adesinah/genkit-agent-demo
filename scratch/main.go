@@ -21,6 +21,13 @@ import (
 	"github.com/adesinah/genkit-agent-demo/internal/sandbox"
 )
 
+// Terminal labels, coloured blue, yellow and green.
+const (
+	youLabel   = "\u001b[94myou\u001b[0m"
+	agentLabel = "\u001b[93magent\u001b[0m"
+	toolLabel  = "\u001b[92mtool\u001b[0m"
+)
+
 // ToolDefinition is everything the model and our code need to know about a tool.
 type ToolDefinition struct {
 	Name        string
@@ -69,7 +76,7 @@ func (a *Agent) Run(ctx context.Context) error {
 	readUserInput := true
 	for {
 		if readUserInput {
-			fmt.Print("\u001b[94myou\u001b[0m: ")
+			fmt.Print(youLabel + ": ")
 			userInput, ok := a.getUserMessage()
 			if !ok {
 				return nil
@@ -88,7 +95,7 @@ func (a *Agent) Run(ctx context.Context) error {
 		for _, content := range message.Content {
 			switch content.Type {
 			case "text":
-				fmt.Printf("\u001b[93magent\u001b[0m: %s\n", content.Text)
+				fmt.Printf("%s: %s\n", agentLabel, content.Text)
 			case "tool_use":
 				toolResults = append(toolResults, a.executeTool(content.ID, content.Name, content.Input))
 			}
@@ -132,7 +139,7 @@ func (a *Agent) executeTool(id, name string, input json.RawMessage) anthropic.Co
 	if def == nil {
 		return anthropic.NewToolResultBlock(id, "tool not found", true)
 	}
-	fmt.Printf("\u001b[92mtool\u001b[0m: %s(%s)\n", name, input)
+	fmt.Printf("%s: %s(%s)\n", toolLabel, name, input)
 	out, err := def.Function(input)
 	if err != nil {
 		return anthropic.NewToolResultBlock(id, err.Error(), true)
