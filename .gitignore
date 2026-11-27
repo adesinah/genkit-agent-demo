@@ -1,0 +1,5 @@
+/genkit-agent-demo
+/scratch/scratch
+.genkit/
+.env
+.DS_Store
